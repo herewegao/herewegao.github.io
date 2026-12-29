@@ -1,0 +1,82 @@
+---
+import { withBase } from '../utils/url';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import SectionCard from '../components/SectionCard.astro';
+import PostCard from '../components/PostCard.astro';
+import { ENABLED_SECTIONS, SECTIONS } from '../config';
+import { getPosts, isProjectDoc } from '../utils/content';
+
+const [articles, projects, dailies] = await Promise.all([
+  getPosts('insight'),
+  getPosts('projects').then(entries => entries.filter(entry => !isProjectDoc(entry))),
+  getPosts('dailies'),
+]);
+
+const counts = { insight: articles.length, projects: projects.length, dailies: dailies.length };
+const units = { insight: '篇', projects: '个', dailies: '条' };
+const panels = [
+  { section: SECTIONS.insight, entries: articles.slice(0, 3) },
+  { section: SECTIONS.projects, entries: projects.slice(0, 3) },
+].filter(panel => panel.entries.length);
+---
+
+<BaseLayout>
+  <Hero />
+
+  <section class="container sections-grid">
+    {ENABLED_SECTIONS.map((section, index) => (
+      section.key !== 'academic' && section.key !== 'library' &&
+        <SectionCard {...section} count={counts[section.key]} unit={units[section.key]} index={4 + index} />
+    ))}
+  </section>
+
+  <section class="container section two-col">
+    {panels.map(({ section, entries }, panelIndex) => (
+      <div class="panel reveal" style={`--r:${panelIndex ? -0.4 : 0.4}deg; --i:7`}>
+        <span class="panel-label">最新{section.subtitle}</span>
+        <div class="stack">
+          {entries.map((entry, index) => (
+            <PostCard
+              href={withBase(`${section.href}${entry.id}/`)}
+              title={entry.data.title}
+              date={entry.data.date}
+              description={entry.data.description}
+              rotate={index % 2 === 0 ? -0.5 : 0.5}
+              index={8 + index}
+              transitionName={`${section.key}-${entry.id}`}
+            />
+          ))}
+        </div>
+        <a href={withBase(section.href)} class="hand-btn more">全部{section.subtitle} →</a>
+      </div>
+    ))}
+  </section>
+</BaseLayout>
+
+<style>
+  .sections-grid {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 1.5rem;
+  }
+  @media (min-width: 740px) {
+    .sections-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 2.5rem;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .more {
+    margin-top: 1.5rem;
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+/**
+ * /lab/ —— 个性化原型试验场。只在 `npm run dev` 下可见，生产构建不生成此页面。
+ * 当前没有待审阅的原型。新提案会以独立区块加在这里。
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { slug: undefined } }] : [];
+}
+---
+
+<BaseLayout title="Lab" description="个性化原型试验场">
+  <section class="container section">
+    <span class="postit">🧪 Lab · 仅本地可见</span>
+    <h1 class="page-title">原型试验场</h1>
+    <p class="page-desc">当前没有待审阅的原型。前四批已全部并入主站。</p>
+  </section>
+</BaseLayout>

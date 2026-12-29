@@ -1,0 +1,159 @@
+---
+import { withBase } from '../utils/url';
+/**
+ * 文章详情布局：目录 + 标题区 + 元信息 + 合集导航 + 正文 + 标签 + 相关文章 + 上一篇/下一篇
+ */
+import BaseLayout from './BaseLayout.astro';
+import Tags from '../components/Tags.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
+import Toc from '../components/Toc.astro';
+import PostMeta from '../components/PostMeta.astro';
+import SeriesNav from '../components/SeriesNav.astro';
+import Related from '../components/Related.astro';
+import Comments from '../components/Comments.astro';
+import { formatDate, type SeriesEntry, type TaggedEntry } from '../utils/content';
+import { SECTIONS, config, type SectionKey } from '../config';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  section: SectionKey;
+  commentId: string;
+  comments?: boolean;
+  draft?: boolean;
+  title: string;
+  description?: string;
+  date: Date;
+  updated?: Date;
+  tags?: string[];
+  image?: string;
+  prev?: { href: string; title: string };
+  next?: { href: string; title: string };
+  transitionName?: string;
+  headings?: Heading[];
+  meta?: { words: number; minutes: number; modified?: Date | null };
+  series?: { name: string; entries: SeriesEntry[]; current: { collection: string; id: string } };
+  related?: TaggedEntry[];
+}
+
+const {
+  section,
+  commentId,
+  comments = true,
+  draft = false,
+  title,
+  description,
+  date,
+  updated,
+  tags = [],
+  image,
+  prev,
+  next,
+  transitionName,
+  headings = [],
+  meta,
+  series,
+  related = [],
+} = Astro.props;
+const sec = SECTIONS[section];
+---
+
+<BaseLayout title={title} description={description} image={image} type="article" publishedTime={date} searchIndex>
+  {config.features.readingProgress && <ReadingProgress />}
+  <article class="container section" data-pagefind-meta={`section:${sec.label}`}>
+    <header class="post-header reveal">
+      <a href={withBase(sec.href)} class="postit">{sec.emoji} {sec.label}</a>
+      <h1 class="post-title" transition:name={transitionName} data-pagefind-meta="title">{title}</h1>
+      {description && <p class="post-desc">{description}</p>}
+      <p class="meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {updated && formatDate(updated) !== formatDate(date) && <span> · 更新于 {formatDate(updated)}</span>}
+      </p>
+      {config.features.postMeta && meta && <PostMeta words={meta.words} minutes={meta.minutes} modified={meta.modified} />}
+      <slot name="extra" />
+    </header>
+
+    {series && <SeriesNav name={series.name} entries={series.entries} current={series.current} />}
+
+    {config.features.toc && <Toc headings={headings} />}
+
+    <div class="prose reveal" style="--i: 2">
+      <slot />
+    </div>
+
+    <footer class="post-footer reveal" style="--i: 4" data-pagefind-ignore>
+      {tags.length > 0 && <Tags tags={tags} />}
+      {config.features.relatedPosts && <Related entries={related} />}
+      <nav class="post-nav" aria-label="上一篇 / 下一篇">
+        {
+          prev ? (
+            <a href={withBase(prev.href)} class="hand-card is-link post-nav-item">
+              <span class="meta">← 上一篇</span>
+              <span>{prev.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next ? (
+            <a href={withBase(next.href)} class="hand-card is-link post-nav-item next">
+              <span class="meta">下一篇 →</span>
+              <span>{next.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+      </nav>
+      {comments && !draft && <Comments term={`${section}/${commentId}`} />}
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-header {
+    max-width: var(--max-w-prose);
+    margin: 0 auto 2.5rem;
+  }
+  .post-title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin: 1rem 0 0.5rem;
+  }
+  .post-desc {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+    color: var(--pencil-60);
+  }
+  .post-footer {
+    max-width: var(--max-w-prose);
+    margin: 3rem auto 0;
+    padding-top: 1.5rem;
+    border-top: 2px dashed var(--pencil-25);
+    clear: both;
+  }
+  .post-nav {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  @media (min-width: 640px) {
+    .post-nav {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .post-nav-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+  }
+  .post-nav-item.next {
+    text-align: right;
+  }
+</style>

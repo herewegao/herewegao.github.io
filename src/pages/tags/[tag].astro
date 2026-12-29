@@ -1,0 +1,57 @@
+---
+import { withBase } from '../../utils/url';
+import { tagSlug } from '../../utils/base-path.mjs';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { SECTIONS } from '../../config';
+import { getAllTagged, collectTags, entryHref, formatDate } from '../../utils/content';
+
+export async function getStaticPaths() {
+  const entries = await getAllTagged();
+  const tags = collectTags(entries);
+  return [...tags.keys()].map((tag) => ({
+    params: { tag: tagSlug(tag) },
+    props: { tag, entries: entries.filter((e) => e.data.tags.includes(tag)) },
+  }));
+}
+
+const { tag, entries } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={`标签「${tag}」下的全部内容`}>
+  <section class="container section">
+    <a href={withBase('/tags/')} class="postit reveal" style="--i:0">🏷️ 全部标签</a>
+    <h1 class="page-title reveal" style="--i:1">#{tag}</h1>
+    <p class="page-desc reveal" style="--i:2">{entries.length} 条内容</p>
+
+    <div class="grid">
+      {
+        entries.map((e, i) => (
+          <PostCard
+            href={withBase(entryHref(e))}
+            title={e.data.title ?? formatDate(e.data.date)}
+            date={e.data.date}
+            description={e.data.description}
+            badge={`${SECTIONS[e.collection].emoji} ${SECTIONS[e.collection].label}`}
+            rotate={i % 2 ? 0.4 : -0.4}
+            index={3 + i}
+            transitionName={e.data.title ? `${e.collection}-${e.id}` : undefined}
+          />
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+  @media (min-width: 768px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,41 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
+
+# screenshots
+.shots/
+
+# pagefind dev copy
+public/pagefind/
+
+# claude local settings
+.claude/settings.local.json
+
+# generated CMS bundle and deployment-specific configuration
+public/admin/vendor/
+public/admin/config.yml
+.env.*
+!.env.example
+
+# generated CMS preview stylesheet (scripts/prepare-cms.mjs)
+public/admin/preview.css

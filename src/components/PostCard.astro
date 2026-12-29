@@ -1,0 +1,94 @@
+---
+import { withBase } from '../utils/url';
+/**
+ * 通用文章卡片（academic / insight 列表用）。
+ * 根元素是 article 而非 a：卡片内还有标签链接，链接不能嵌套。
+ * 整卡可点击由标题链接的 ::after 覆盖层实现，标签在其上层。
+ */
+import Tags from './Tags.astro';
+import { formatDate } from '../utils/content';
+
+interface Props {
+  href: string;
+  title: string;
+  date: Date;
+  description?: string;
+  tags?: string[];
+  badge?: string;
+  rotate?: number; // 角度，用于错落感
+  index?: number; // 入场动画交错
+  transitionName?: string; // 与详情页标题共享的过渡名
+}
+const { href, title, date, description, tags = [], badge, rotate = 0, index = 0, transitionName } = Astro.props;
+---
+
+<article class="hand-card is-link post-card reveal" style={`--r:${rotate}deg; --i:${index}`}>
+  <div class="post-card-top">
+    <time class="meta" datetime={date.toISOString()}>{formatDate(date)}</time>
+    {badge && <span class="badge">{badge}</span>}
+  </div>
+  <h3 class="post-card-title" transition:name={transitionName}><a href={withBase(href)}>{title}</a></h3>
+  {description && <p class="post-card-desc">{description}</p>}
+  {
+    tags.length > 0 && (
+      <div class="post-card-tags">
+        <Tags tags={tags} small />
+      </div>
+    )
+  }
+</article>
+
+<style>
+  .post-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1rem 1.25rem;
+    transform: rotate(var(--r));
+  }
+  .post-card.is-link:hover {
+    transform: rotate(calc(var(--r) - 0.6deg)) translate(-1px, -1px);
+  }
+  .post-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .badge {
+    font-size: 0.8rem;
+    padding: 0 0.5rem;
+    border: 2px solid var(--pencil);
+    border-radius: var(--radius-wobble-sm);
+    background: var(--postit-3);
+    font-weight: 700;
+  }
+  .post-card-title {
+    font-size: 1.35rem;
+  }
+  .post-card-title a {
+    transition: color 0.15s ease;
+  }
+  /* 覆盖整张卡片的点击区 */
+  .post-card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .post-card:hover .post-card-title a {
+    color: var(--marker);
+  }
+  .post-card-desc {
+    margin: 0;
+    color: var(--pencil-60);
+    font-size: 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .post-card-tags {
+    position: relative;
+    z-index: 1;
+  }
+</style>

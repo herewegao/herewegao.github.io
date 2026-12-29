@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout title="搜索">
+  <section class="container section">
+    <h1 class="page-title">搜索</h1>
+    <p class="page-desc">按下 / 或点击右上角的放大镜，搜索文章、项目和日常。</p>
+    <a class="hand-btn" href={withBase('/archive/')}>浏览全部归档 →</a>
+  </section>
+</BaseLayout>
