@@ -1,6 +1,6 @@
-# HereWeGao
+# JerryRigEmbedded
 
-[Jerry 的个人博客](https://herewegao.github.io/) · [文章](https://herewegao.github.io/insight/) · [项目](https://herewegao.github.io/projects/) · [日常](https://herewegao.github.io/dailies/) · [关于](https://herewegao.github.io/about/)
+[Jerry 的个人博客](https://jerryrigembedded.github.io/) · [文章](https://jerryrigembedded.github.io/insight/) · [项目](https://jerryrigembedded.github.io/projects/) · [日常](https://jerryrigembedded.github.io/dailies/) · [关于](https://jerryrigembedded.github.io/about/)
 
 基于 [Margin Notes · 页边笔记](https://github.com/slackkai/astro-margin-notes/tree/00b09d13567dc678f1d2e38e4b4653ceec2e0d41) 和 Astro，使用 GitHub Actions 构建并发布到 GitHub Pages。
 
@@ -32,6 +32,6 @@ npm run verify
 npm run preview
 ```
 
-推送到 `main` 后，GitHub Actions 自动检查并部署 `dist/`，不需要提交构建产物。发布失败时先查看 [Actions](https://github.com/herewegao/herewegao.github.io/actions) 的构建日志。
+推送到 `main` 后，GitHub Actions 自动检查并部署 `dist/`，不需要提交构建产物。发布失败时先查看 [Actions](https://github.com/JerryRigEmbedded/jerryrigembedded.github.io/actions) 的构建日志。
 
 [主题写作语法](docs/SYNTAX.md) · [原主题许可](LICENSE)
